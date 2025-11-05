@@ -1,0 +1,130 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AvaloniaPlaylistParser.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
+        x:Class="AvaloniaPlaylistParser.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Amazon Music Playlist Parser"
+        Width="900" Height="700">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*,200" Margin="10">
+        <!-- Top Section -->
+        <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,10">
+            <!-- URL Input Section -->
+            <TextBlock Text="Enter Amazon Music Playlist/Album URL:" FontWeight="Bold"/>
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBox Grid.Column="0" 
+                         Text="{Binding PlaylistUrl}" 
+                         Watermark="https://music.amazon.com/playlists/... or albums/..."
+                         Margin="0,0,10,0"/>
+                <Button Grid.Column="1" 
+                        Content="Parse" 
+                        Command="{Binding ParseCommand}"
+                        Width="100"/>
+            </Grid>
+
+            <!-- Loading Indicator -->
+            <TextBlock Text="Loading..." 
+                       FontSize="16" 
+                       HorizontalAlignment="Center" 
+                       IsVisible="{Binding IsLoading}"/>
+
+            <!-- Playlist Info Section - Shows only when playlist is found -->
+            <Border BorderBrush="Gray" 
+                    BorderThickness="1" 
+                    Padding="10"
+                    Background="#F5F5F5"
+                    IsVisible="{Binding CurrentPlaylist, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <!-- Playlist Image -->
+                    <Border Grid.Column="0"
+                            Width="80" 
+                            Height="80" 
+                            Background="LightGray"
+                            CornerRadius="4"
+                            Margin="0,0,15,0">
+                        <Image Source="{Binding CurrentPlaylist.AvatarUrl}" 
+                               Stretch="UniformToFill"
+                               IsVisible="{Binding CurrentPlaylist.AvatarUrl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    </Border>
+                    
+                    <!-- Playlist Name and Description -->
+                    <StackPanel Grid.Column="1" 
+                                Spacing="5" 
+                                VerticalAlignment="Center">
+                        <!-- Playlist Name -->
+                        <TextBlock Text="{Binding CurrentPlaylist.Name}" 
+                                   FontSize="16" 
+                                   FontWeight="Bold"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding CurrentPlaylist.Name, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        
+                        <!-- Fallback if no name -->
+                        <TextBlock Text="Playlist/Album" 
+                                   FontSize="16" 
+                                   FontWeight="Bold"
+                                   Foreground="Gray"
+                                   IsVisible="{Binding CurrentPlaylist.Name, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                        
+                        <!-- Description -->
+                        <TextBlock Text="{Binding CurrentPlaylist.Description}" 
+                                   TextWrapping="Wrap" 
+                                   FontSize="12"
+                                   Foreground="DimGray"
+                                   MaxWidth="700"
+                                   IsVisible="{Binding CurrentPlaylist.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- Songs ListBox -->
+        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,10">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Songs}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="LightGray" BorderThickness="0,0,0,1" Padding="10,5">
+                                <Grid ColumnDefinitions="2*,2*,2*,Auto">
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Song:" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Text="{Binding SongName}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                        <TextBlock Text="Artist:" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Text="{Binding ArtistName}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                                        <TextBlock Text="Album:" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Text="{Binding AlbumName}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3">
+                                        <TextBlock Text="Duration:" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Text="{Binding Duration}" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Debug Info Section -->
+        <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="1" Padding="5">
+            <ScrollViewer>
+                <TextBlock Text="{Binding DebugInfo}" 
+                           FontFamily="Consolas"
+                           FontSize="11"
+                           TextWrapping="Wrap"/>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>
